@@ -47,7 +47,8 @@ Team-1/
 
 ## Environment Variables
 
-Create `Backend/.env`:
+Copy the supplied `Backend/.env.example` and `Frontend/.env.example` into
+ignored local `.env` files.
 
 ```env
 PORT=4000
@@ -67,7 +68,8 @@ Optional frontend env (`Frontend/.env`):
 VITE_API_URL=http://localhost:4000
 ```
 
-Note: If `VITE_API_URL` is not set, frontend files already default to `http://localhost:4000`.
+Vite proxies same-origin API requests locally. In a split deployment, set
+`VITE_API_URL` to the HTTPS origin of the backend before building.
 
 ## Installation
 
@@ -75,14 +77,14 @@ Note: If `VITE_API_URL` is not set, frontend files already default to `http://lo
 
 ```bash
 cd Backend
-npm install
+npm ci
 ```
 
 ### 2) Frontend setup
 
 ```bash
 cd ../Frontend
-npm install
+npm ci
 ```
 
 ## Run Locally
@@ -92,7 +94,7 @@ Open two terminals.
 ### Terminal A - start backend
 
 ```bash
-cd Team-1/Backend
+cd Backend
 npm run dev
 ```
 
@@ -101,7 +103,7 @@ Backend runs on: `http://localhost:4000`
 ### Terminal B - start frontend
 
 ```bash
-cd Team-1/Frontend
+cd Frontend
 npm run dev
 ```
 
@@ -111,8 +113,31 @@ Frontend runs on: `http://localhost:5173` (or next available Vite port).
 
 Backend (`Backend/package.json`):
 
-- `npm run dev` - Start backend with nodemon
+- `npm run dev` - Start backend with Node watch mode
 - `npm start` - Start backend with node
+
+## Deployment
+
+Use Node.js 22 or 24. The Render Blueprint installs and runs the API from
+`Backend`. It connects to MongoDB before listening on the assigned `PORT`
+and answers `/health` when ready. Configure `MONGO_URI`, a
+`JWT_SECRET` of at least 32 characters, and the exact browser origins in
+`FRONTEND_ORIGIN`. Set `MONGO_DB` if the database is named something
+other than `civix`. The three `CLOUDINARY_*` settings enable image upload.
+
+Use `Frontend` as the Vercel project root with the Vite preset. Set
+`VITE_API_URL` to the Render API origin and deploy the `dist` output. The
+included rewrite supports refreshing client-side routes.
+
+Public registration creates a standard user. From an operator environment
+with database credentials, run `npm run promote-admin -- username` inside
+`Backend` to provision the first administrator. Administrators can then
+assign volunteer and other roles from the existing user management screen.
+
+Rotate any credentials previously tracked in Git. If the deployed API
+does not respond, check the MongoDB connection, required environment
+variables, and Render logs. If it responds to direct requests but the
+browser reports CORS errors, check the configured frontend origin.
 
 Frontend (`Frontend/package.json`):
 
